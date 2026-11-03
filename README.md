@@ -8,7 +8,7 @@ Claude Code のグローバルスラッシュコマンドとして、各プロ�
 
 新しい環境では、このリポジトリを clone した場所で Claude Code を起動し、「README.md を読んでセットアップ手順を教えて」と頼むと、以下の手順を案内してもらえます。
 
-以下の `/path/to/pmo-manager` は、**clone した場所の絶対パス**に置き換えてください（例：`/Users/<ユーザー名>/dev/pmo-manager`）。
+以下の `/path/to/pmo-manager` は、**clone した場所の絶対パス**に置き換えてください（例：macOS なら `/Users/<ユーザー名>/dev/pmo-manager`、Windows なら `C:/Users/<ユーザー名>/dev/pmo-manager`）。
 
 ### 1. リポジトリを clone する
 
@@ -16,29 +16,31 @@ Claude Code のグローバルスラッシュコマンドとして、各プロ�
 git clone https://github.com/haya256/pmo-manager.git /path/to/pmo-manager
 ```
 
-### 2. コマンドをシンボリックリンクで配置する
+### 2. コマンドを `~/.claude/commands/` に配置する
 
-`commands/` 以下のファイルを `~/.claude/commands/` にシンボリックリンクで配置します。
+**macOS / Linux** — シンボリックリンクで配置します。あとから `git pull` するだけで最新の内容が反映されます。
 
 ```bash
 mkdir -p ~/.claude/commands
 ln -s /path/to/pmo-manager/commands/pmo-init.md ~/.claude/commands/pmo-init.md
 ```
 
-シンボリックリンクなので、あとから `git pull` するだけで最新の内容が反映されます。
+**Windows** — シンボリックリンクの作成には管理者権限または開発者モードが必要で、Git Bash の `ln -s` は空ファイルを作って失敗することがあります（この状態だと `/pmo-init` は登録されるのに何も起きません）。同梱のスクリプトでコピー配置してください。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+コピー方式なので、`git pull` したあとは `install.ps1` を再実行してください。
 
 ### 3. refs 保護フックを登録する（推奨）
 
-`pmo/refs/` の既存ファイルを Claude が書き換えないようにするフックです。
+`pmo/refs/` の既存ファイルを Claude が書き換えないようにするフックです。Python 3 だけで動きます（`jq` などは不要）。
 
-1. `jq` をインストールする（未インストールの場合。Mac なら `brew install jq`）
-2. フックに実行権限があることを確認する
+1. `python3 --version`（Windows は `python --version`）が通ることを確認する
+2. `~/.claude/settings.json` に以下を追加する。既に `hooks` や `PreToolUse` がある場合は、既存の設定を残したまま配列に追記する。`command` のパスは `~` を使わず絶対パスで書く
 
-   ```bash
-   chmod +x /path/to/pmo-manager/hooks/protect-refs.sh
-   ```
-
-3. `~/.claude/settings.json` に以下を追加する（既に `hooks` や `PreToolUse` がある場合は、既存の設定を残したまま配列に追記する）。`command` のパスは `~` を使わず絶対パスで書く
+**macOS / Linux**
 
 ```json
 {
@@ -47,7 +49,24 @@ ln -s /path/to/pmo-manager/commands/pmo-init.md ~/.claude/commands/pmo-init.md
       {
         "matcher": "Edit|MultiEdit|Write|NotebookEdit",
         "hooks": [
-          { "type": "command", "command": "/path/to/pmo-manager/hooks/protect-refs.sh" }
+          { "type": "command", "command": "python3 /path/to/pmo-manager/hooks/protect_refs.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**Windows** — パスは `C:/Users/...` のようにスラッシュ区切りで書くと JSON のエスケープが不要です。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python C:/Users/<ユーザー名>/dev/pmo-manager/hooks/protect_refs.py" }
         ]
       }
     ]
