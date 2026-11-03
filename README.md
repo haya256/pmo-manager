@@ -84,6 +84,27 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 > **補足：** このリポジトリ自身の `pmo/` は `.gitignore` 対象のため、clone しても含まれません。
 
+## アップデート
+
+clone した場所で `git pull` したあと、OS ごとに次を行います。
+
+**macOS / Linux** — シンボリックリンクなので、`git pull` だけで反映されます。
+
+```bash
+git pull
+```
+
+**Windows** — コピー方式なので、`git pull` のあとに **必ず `install.ps1` を再実行**します。再実行しないと、古いコマンドが残り続けます（気づく手がかりはありません）。
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+どちらの OS でも、`git pull` で `hooks/` に変更が入った場合は、内容に目を通してから使ってください（フックは確認なしで実行されるため）。
+
+> **旧フックからの移行：** `~/.claude/settings.json` に `hooks/protect-refs.sh` を登録している場合、このスクリプトは削除済みなので動きません。`command` を `python3 /path/to/pmo-manager/hooks/protect_refs.py`（Windows は `python C:/.../protect_refs.py`）に書き換えてください。
+
 ## コマンド
 
 | コマンド | 内容 |
