@@ -109,11 +109,13 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 | コマンド | 内容 |
 |---|---|
-| `/pmo-init` | `pmo/` ディレクトリ・`README.md`・`.gitignore` 追記を一括セットアップ |
+| `/pmo-init` | `pmo/` ディレクトリ・`README.md`・`CLAUDE.local.md`・`.gitignore` 追記を一括セットアップ（`pmo/` が既にあれば足りないものだけを足す） |
 
 ## `/pmo-init` の動作
 
 プロジェクトのルートディレクトリで `/pmo-init` を実行すると、以下をセットアップします。
+
+`pmo/` が既にあるプロジェクトでは、新規セットアップはせず、足りないもの（`CLAUDE.local.md` の更新ルール、`.gitignore` のエントリ、「現在の状況」見出しの日付）だけを足します。既にあるファイルの内容は消しません。
 
 **作成されるディレクトリ：**
 
@@ -139,7 +141,16 @@ config/
 
 # ユーザーデータ（非公開）
 data/
+
+# 自分専用の Claude への指示（非公開）
+CLAUDE.local.md
 ```
+
+既にあるエントリは追記しません。git リポジトリで `CLAUDE.local.md` が既にコミットされている場合は、その旨を知らせます。
+
+**`CLAUDE.local.md` への PMO 更新ルールの追記：**
+
+プロジェクト直下の `CLAUDE.local.md`（git 管理外・セッション開始時に読み込まれる）に、作業の区切りで `pmo/README.md` の「現在の状況」と「直近の課題」を更新するルールを書きます。コミット・公開されうる `CLAUDE.md` には書きません。
 
 **`pmo/README.md` の自動生成：**
 
@@ -152,7 +163,7 @@ data/
 
 ## 目的・やりたいこと
 
-## 現在の状況
+## 現在の状況（YYYY-MM-DD 時点）
 
 ## ファイル構成メモ
 
